@@ -19,7 +19,7 @@ require_get_python_executable() {
 require_get_python_version() {
   declare desc="determine the install Python version"
 
-  eval "$(require_get_python_executable) -c 'import sys; print(sys.version_info.major)'"
+  eval "$(require_get_python_executable) -c 'from __future__ import print_function; import sys; print(sys.version_info.major)'"
 }
 
 require_get_app_plugins(){
