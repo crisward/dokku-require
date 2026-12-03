@@ -114,7 +114,18 @@ require_add_volumes() {
       HOSTPATH="${HOSTPATH//\$APP/$APP}"
       APPPATH="${APPPATH//\$APP/$APP}"
       mkdir -p "$HOSTPATH"
-      dokku docker-options:add "$APP" "$PHASES" -v "$HOSTPATH:$APPPATH"
+      # newer dokku no longer ignores an option that is already set, so only
+      # add it to the phases that don't have it, or every push adds another copy
+      OPTION="-v $HOSTPATH:$APPPATH"
+      MISSING=""
+      for PHASE in ${PHASES//,/ }; do
+        if ! echo " $(dokku docker-options:report "$APP" "--docker-options-$PHASE" 2>/dev/null) " | grep -qF -- " $OPTION "; then
+          MISSING="${MISSING:+$MISSING,}$PHASE"
+        fi
+      done
+      if [[ -n "$MISSING" ]]; then
+        dokku docker-options:add "$APP" "$MISSING" "$OPTION"
+      fi
       let COUNT=COUNT+1
     done
   fi
